@@ -1,38 +1,46 @@
 import SwiftUI
 
 struct OverlayView: View {
-    var appState: AppState
+    @Bindable var appState: AppState
 
     var body: some View {
-        HStack(spacing: 12) {
+        Group {
             switch appState.recordingState {
             case .recording:
-                RecordingIndicator()
-                Text("Recording...")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(.white)
-                WaveformBars(levels: appState.audioLevels)
+                HStack(spacing: 12) {
+                    RecordingIndicator()
+                    Text("Recording...")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.white)
+                    WaveformBars(levels: appState.audioLevels)
+                }
 
             case .processing:
-                ProgressView()
-                    .scaleEffect(0.7)
-                    .colorScheme(.dark)
-                Text("Processing...")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(.white)
+                HStack(spacing: 12) {
+                    ProgressView()
+                        .scaleEffect(0.7)
+                        .colorScheme(.dark)
+                    Text("Processing...")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(.white)
+                }
 
             case .error(let msg):
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.yellow)
-                Text(msg)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(.white)
-                    .lineLimit(1)
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundColor(.yellow)
+                    Text(msg)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                }
 
             case .idle:
-                EmptyView()
+                Color.clear
+                    .frame(width: 0, height: 0)
             }
         }
+        .fixedSize()
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(
