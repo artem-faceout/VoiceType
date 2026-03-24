@@ -17,9 +17,6 @@ class AppState {
     var selectedLanguage: String {
         didSet { UserDefaults.standard.set(selectedLanguage, forKey: "voicetype.selectedLanguage") }
     }
-    var enableLLMCleanup: Bool {
-        didSet { UserDefaults.standard.set(enableLLMCleanup, forKey: "voicetype.enableLLMCleanup") }
-    }
     var hotkey: String = "fn"
     var audioLevels: [Float] = []
     var lastTranscript: String = ""
@@ -27,6 +24,5 @@ class AppState {
     init() {
         self.groqAPIKey = UserDefaults.standard.string(forKey: "voicetype.groqAPIKey") ?? ""
         self.selectedLanguage = UserDefaults.standard.string(forKey: "voicetype.selectedLanguage") ?? "ru"
-        self.enableLLMCleanup = UserDefaults.standard.object(forKey: "voicetype.enableLLMCleanup") as? Bool ?? true
     }
 }

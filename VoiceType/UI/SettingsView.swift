@@ -52,7 +52,6 @@ struct SettingsView: View {
                     Text("Auto-detect").tag("auto")
                 }
 
-                Toggle("Enable LLM cleanup", isOn: $appState.enableLLMCleanup)
             }
 
             Section("Hotkey") {
@@ -78,10 +77,12 @@ struct SettingsView: View {
 
         Task {
             do {
-                let groq = GroqService(apiKey: appState.groqAPIKey)
-                _ = try await groq.cleanupTranscript("test")
+                var request = URLRequest(url: URL(string: "https://api.groq.com/openai/v1/models")!)
+                request.setValue("Bearer \(appState.groqAPIKey)", forHTTPHeaderField: "Authorization")
+                let (_, response) = try await URLSession.shared.data(for: request)
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
                 await MainActor.run {
-                    testResult = "✓ Connected"
+                    testResult = status == 200 ? "✓ Connected" : "✗ HTTP \(status)"
                     isTesting = false
                 }
             } catch {
