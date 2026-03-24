@@ -87,47 +87,6 @@ class GroqService {
         return hallucinations.contains(normalized)
     }
 
-    func cleanupTranscript(_ rawText: String) async throws -> String {
-        let url = URL(string: "\(baseURL)/chat/completions")!
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-
-        let payload: [String: Any] = [
-            "model": "llama-3.1-8b-instant",
-            "temperature": 0.3,
-            "max_tokens": 1024,
-            "messages": [
-                [
-                    "role": "system",
-                    "content": "You are a transcription cleanup assistant. You receive raw speech-to-text output in Russian and clean it up. Rules: remove filler words (эм, ммм, ну, вот, это, короче, типа, как бы), remove false starts and self-corrections, remove repeated words/phrases, fix obvious punctuation. Preserve the original meaning, tone, and language (Russian). Output ONLY the cleaned text, nothing else, no explanations."
-                ],
-                [
-                    "role": "user",
-                    "content": rawText
-                ]
-            ]
-        ]
-
-        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
-
-        let (data, response) = try await URLSession.shared.data(for: request)
-        try checkHTTPResponse(response)
-
-        guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let choices = json["choices"] as? [[String: Any]],
-              let first = choices.first,
-              let message = first["message"] as? [String: Any],
-              let content = message["content"] as? String else {
-            return rawText // fallback to raw
-        }
-
-        let cleaned = content.trimmingCharacters(in: .whitespacesAndNewlines)
-        return cleaned.isEmpty ? rawText : cleaned
-    }
-
     private func checkHTTPResponse(_ response: URLResponse) throws {
         guard let http = response as? HTTPURLResponse else { return }
         switch http.statusCode {

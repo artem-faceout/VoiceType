@@ -101,16 +101,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             do {
                 let groq = GroqService(apiKey: appState.groqAPIKey)
 
-                var text = try await groq.transcribe(
+                let text = try await groq.transcribe(
                     audioURL: audioURL,
                     language: appState.selectedLanguage
                 )
-
-                print(text)
-
-                if appState.enableLLMCleanup && !text.trimmingCharacters(in: .whitespaces).isEmpty {
-                    text = try await groq.cleanupTranscript(text)
-                }
 
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     await MainActor.run {
